@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>货币转换器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px 20px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 28px;
+            flex: 1;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #667eea;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #amount {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        #amount:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .exchange-btn {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: transform 0.2s;
+        }
+
+        .exchange-btn:active {
+            transform: scale(0.95);
+        }
+
+        .currency-group {
+            margin-bottom: 20px;
+        }
+
+        .label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .currency-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .currency-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #convertBtn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        #convertBtn:active {
+            transform: scale(0.98);
+        }
+
+        .result {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .result-amount {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .rates-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .rate-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .rate-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .rate-from {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .rate-value {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .history-section {
+            margin-top: 20px;
+        }
+
+        .history-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .history-item {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .clear-history-btn {
+            width: 100%;
+            padding: 10px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .result-amount {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <h1>💱 货币转换</h1>
+            <div style="width: 40px;"></div>
+        </div>
+
+        <div class="input-group">
+            <input 
+                type="number" 
+                id="amount" 
+                placeholder="输入金额"
+                value="100"
+                autocomplete="off"
+            >
+            <button class="exchange-btn" onclick="swapCurrencies()" title="交换货币">⇄</button>
+        </div>
+
+        <div class="currency-group">
+            <label class="label">转换自</label>
+            <select id="fromCurrency" class="currency-select">
+                <option value="USD">USD (美元)</option>
+                <option value="CNY">CNY (人民币)</option>
+                <option value="EUR">EUR (欧元)</option>
+                <option value="GBP">GBP (英镑)</option>
+                <option value="JPY">JPY (日元)</option>
+                <option value="HKD">HKD (港元)</option>
+            </select>
+        </div>
+
+        <div class="currency-group">
+            <label class="label">转换到</label>
+            <select id="toCurrency" class="currency-select">
+                <option value="CNY">CNY (人民币)</option>
+                <option value="USD">USD (美元)</option>
+                <option value="EUR">EUR (欧元)</option>
+                <option value="GBP">GBP (英镑)</option>
+                <option value="JPY">JPY (日元)</option>
+                <option value="HKD">HKD (港元)</option>
+            </select>
+        </div>
+
+        <button id="convertBtn" onclick="convert()">转换</button>
+
+        <div class="result">
+            <div class="result-amount" id="resultAmount">-</div>
+            <div class="result-label" id="resultLabel">输入金额后点击转换</div>
+        </div>
+
+        <div class="rates-section">
+            <div class="rate-title">📊 实时汇率</div>
+            <div id="ratesContainer"></div>
+        </div>
+
+        <div class="history-section">
+            <div class="history-title">📜 转换历史</div>
+            <div id="historyContainer"></div>
+            <button class="clear-history-btn" onclick="clearHistory()">清空历史</button>
+        </div>
+    </div>
+
+    <script>
+        // 汇率数据（基于 USD）
+        const exchangeRates = {
+            'USD': 1,
+            'CNY': 7.2,
+            'EUR': 0.92,
+            'GBP': 0.79,
+            'JPY': 110.5,
+            'HKD': 7.78
+        };
+
+        // 初始化
+        function init() {
+            loadHistory();
+            renderRates();
+            document.getElementById('amount').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') convert();
+            });
+        }
+
+        function convert() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const from = document.getElementById('fromCurrency').value;
+            const to = document.getElementById('toCurrency').value;
+
+            if (isNaN(amount) || amount <= 0) {
+                document.getElementById('resultAmount').textContent = '-';
+                document.getElementById('resultLabel').textContent = '请输入有效的金额';
+                return;
+            }
+
+            const fromRate = exchangeRates[from];
+            const toRate = exchangeRates[to];
+            const result = (amount / fromRate * toRate).toFixed(2);
+
+            document.getElementById('resultAmount').textContent = result;
+            document.getElementById('resultLabel').textContent = `${amount} ${from} = ${result} ${to}`;
+
+            // 保存到历史
+            saveToHistory(amount, from, result, to);
+        }
+
+        function swapCurrencies() {
+            const from = document.getElementById('fromCurrency');
+            const to = document.getElementById('toCurrency');
+            const temp = from.value;
+            from.value = to.value;
+            to.value = temp;
+        }
+
+        function renderRates() {
+            const container = document.getElementById('ratesContainer');
+            const baseRate = exchangeRates['USD'];
+            
+            let html = '';
+            for (const [currency, rate] of Object.entries(exchangeRates)) {
+                if (currency !== 'USD') {
+                    html += `
+                        <div class="rate-item">
+                            <span class="rate-from">1 USD =</span>
+                            <span class="rate-value">${rate.toFixed(2)} ${currency}</span>
+                        </div>
+                    `;
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        function saveToHistory(from, fromCur, to, toCur) {
+            let history = JSON.parse(localStorage.getItem('conversionHistory') || '[]');
+            history.unshift({
+                from: from,
+                fromCurrency: fromCur,
+                to: to,
+                toCurrency: toCur,
+                time: new Date().toLocaleTimeString('zh-CN')
+            });
+            history = history.slice(0, 10); // 只保留最新 10 条
+            localStorage.setItem('conversionHistory', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function loadHistory() {
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            const history = JSON.parse(localStorage.getItem('conversionHistory') || '[]');
+            
+            if (history.length === 0) {
+                container.innerHTML = '<div class="history-item">暂无转换历史</div>';
+                return;
+            }
+
+            let html = '';
+            history.forEach(item => {
+                html += `
+                    <div class="history-item">
+                        ${item.from} ${item.fromCurrency} → ${item.to} ${item.toCurrency} 
+                        <span style="color: #999; font-size: 12px;">${item.time}</span>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function clearHistory() {
+            if (confirm('确定要清空转换历史吗？')) {
+                localStorage.removeItem('conversionHistory');
+                renderHistory();
+            }
+        }
+
+        function goBack() {
+            window.location.href = './';
+        }
+
+        // 初始化应用
+        init();
+    </script>
+</body>
+</html>
